@@ -171,7 +171,8 @@ if [[ "X${DONT_INCLUDE_MEMORY_LOGS_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; th
     JAVA_OPTS="$JAVA_OPTS -XX:ErrorFile=${LOGS}/${NAME}_hs_err.log"
 fi
 
-if [[ "X${DONT_INCLUDE_MEMORY_MANAGEMENT_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
+# ovara-backend on poikkeus muihin ovara-kontteihin: sille heap dump halutaan päälle
+if [[ "X${DONT_INCLUDE_MEMORY_MANAGEMENT_CONFIG}" == X && ( ! "${NAME}" =~ ^ovara || "${NAME}" == "ovara-backend" ) ]]; then
     JAVA_OPTS="$JAVA_OPTS -XX:+HeapDumpOnOutOfMemoryError"
     JAVA_OPTS="$JAVA_OPTS -XX:HeapDumpPath=/tmp/heap_dump.hprof"
     JAVA_OPTS="$JAVA_OPTS -XX:OnOutOfMemoryError='aws s3 mv /tmp/heap_dump.hprof s3://${ENV_NAME}-crash-dumps/${NAME}/`date +%F_%T`.hprof --no-progress ; kill -9 %p'"
