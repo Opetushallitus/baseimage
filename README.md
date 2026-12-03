@@ -16,7 +16,6 @@ Each variant is pushed in its own ECR repo:
 - `baseimage-fatjar-openjdk11` (Alpine Linux amd64/arm64)
 - `baseimage-fatjar-openjdk17` (Alpine Linux amd64/arm64)
 - `baseimage-fatjar-openjdk21` (Alpine Linux amd64/arm64)
-- `baseimage-war-tomcat9-openjdk8` (Alpine Linux amd64/arm64)
 - `baseimage-war-tomcat9-openjdk11` (Alpine Linux amd64/arm64)
 - `baseimage-war-tomcat10-openjdk11` (Alpine Linux amd64/arm64)
 - `baseimage-war-tomcat9-openjdk21` (Alpine Linux amd64/arm64)
@@ -29,15 +28,15 @@ https://github.com/Opetushallitus/ci-tools or github actions build template
 
 You can either use the latest master build (recommended):
 
-    export BASE_IMAGE="baseimage-fatjar-openjdk8:master"
+    export BASE_IMAGE="baseimage-fatjar-openjdk11:master"
 
 or the latest build of a specific branch (my-branch):
 
-    export BASE_IMAGE="baseimage-fatjar-openjdk8:my-branch"
+    export BASE_IMAGE="baseimage-fatjar-openjdk11:my-branch"
 
 or a specific build:
 
-    export BASE_IMAGE="baseimage-fatjar-openjdk8:ga-39"
+    export BASE_IMAGE="baseimage-fatjar-openjdk11:ga-39"
 
 With this variable set, the `pull-image.sh` script in the `ci-tools` git repo pulls the correct image, and the 
 `build-*.sh` script builds your image based on the base image.
@@ -49,4 +48,4 @@ the specific version for a service.
 
 You can test the build locally on your machine by running:
 
-    docker build -t baseimage-fatjar-opendjk8:latest .
+    docker build -t baseimage-fatjar-opendjk11:latest .

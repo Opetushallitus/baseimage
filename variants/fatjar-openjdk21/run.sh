@@ -118,7 +118,16 @@ fi
 export HOME="/home/oph"
 export LOGS="${HOME}/logs"
 
-if [[ "X${DONT_INCLUDE_DEFAULT_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
+# Ovara-kontit (paitsi ovara-backend) ajetaan ilman baseimagen oletusarvoisia JVM-asetuksia
+if [[ "${NAME}" =~ ^ovara && "${NAME}" != "ovara-backend" ]]; then
+    DONT_INCLUDE_DEFAULT_CONFIG=true
+    DONT_INCLUDE_LOGBACK_CONFIG=true
+    DONT_INCLUDE_DEBUGGER_CONFIG=true
+    DONT_INCLUDE_MEMORY_LOGS_CONFIG=true
+    DONT_INCLUDE_MEMORY_MANAGEMENT_CONFIG=true
+fi
+
+if [ "X${DONT_INCLUDE_DEFAULT_CONFIG}" == X ]; then
     JAVA_OPTS="$JAVA_OPTS -Duser.home=${HOME}"
     JAVA_OPTS="$JAVA_OPTS -Djavax.net.ssl.trustStore=${HOME}/cacerts"
     JAVA_OPTS="$JAVA_OPTS -DHOSTNAME=`hostname`"
@@ -129,14 +138,14 @@ if [[ "X${DONT_INCLUDE_DEFAULT_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
     JAVA_OPTS="$JAVA_OPTS -D${NAME}.properties=${HOME}/oph-configuration/${NAME}.properties"
 fi
 
-if [[ "X${DONT_INCLUDE_LOGBACK_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
+if [ "X${DONT_INCLUDE_LOGBACK_CONFIG}" == X ]; then
     JAVA_OPTS="$JAVA_OPTS -Dlogback.access=${LOGPATH}/logback-access.xml"
     JAVA_OPTS="$JAVA_OPTS -Dlogbackaccess.configurationFile=${LOGPATH}/logback-access.xml"
     if [ ${NAME} == "liiteri" ]; then
 	JAVA_OPTS="$JAVA_OPTS -Dlogback.configurationFile=${LOGPATH}/logback-liiteri.xml"
     elif [ ${NAME} == "virkailijan-tyopoyta" ] || [ ${NAME} == "oti" ]; then
 	JAVA_OPTS="$JAVA_OPTS -Dlogback.configurationFile=${HOME}/oph-configuration/logback.xml"
-    elif [ ${NAME} == "oma-opintopolku" ] || [ ${NAME} == "ohjausparametrit" ] || [ ${NAME} == "sijoittelu-service" ] || [ ${NAME} == "valintalaskenta-ui" ] || [ ${NAME} == "valintalaskenta" ] || [ ${NAME} == "valintaperusteet-ui" ] || [ ${NAME} == "valintaperusteet-service" ] || [ ${NAME} == "valintalaskentakoostepalvelu" ] || [ ${NAME} == "lokalisointi" ]; then
+    elif [ ${NAME} == "ovara-backend" ] || [ ${NAME} == "oma-opiskelijavalinta" ] || [${NAME} == "oma-opintopolku" ] || [ ${NAME} == "ohjausparametrit" ] || [ ${NAME} == "sijoittelu-service" ] || [ ${NAME} == "valintalaskenta-ui" ] || [ ${NAME} == "valintalaskenta" ] || [ ${NAME} == "valintaperusteet-ui" ] || [ ${NAME} == "valintaperusteet-service" ] || [ ${NAME} == "valintalaskentakoostepalvelu" ] || [ ${NAME} == "lokalisointi" ]; then
 	echo "${NAME}"
     else
 	# at least hakuperusteet seems to need this
@@ -144,19 +153,7 @@ if [[ "X${DONT_INCLUDE_LOGBACK_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
     fi
 fi
 
-INCLUDE_DEBUGGER_CONFIG=false
 if [ "X${DONT_INCLUDE_DEBUGGER_CONFIG}" == X ]; then
-    INCLUDE_DEBUGGER_CONFIG=true
-    if [[ "${NAME}" =~ ^ovara ]]; then
-	INCLUDE_DEBUGGER_CONFIG=false
-	# ovara-backend on poikkeus: sille jmx halutaan päälle
-	if [ "${NAME}" == "ovara-backend" ]; then
-	    INCLUDE_DEBUGGER_CONFIG=true
-	fi
-    fi
-fi
-
-if [ "${INCLUDE_DEBUGGER_CONFIG}" == true ]; then
     JAVA_OPTS="$JAVA_OPTS -Dcom.sun.management.jmxremote"
     JAVA_OPTS="$JAVA_OPTS -Dcom.sun.management.jmxremote.authenticate=false"
     JAVA_OPTS="$JAVA_OPTS -Dcom.sun.management.jmxremote.ssl=false"
@@ -166,12 +163,12 @@ if [ "${INCLUDE_DEBUGGER_CONFIG}" == true ]; then
     JAVA_OPTS="$JAVA_OPTS -javaagent:/usr/local/bin/jmx_prometheus_javaagent.jar=1134:/etc/prometheus.yaml"
 fi
 
-if [[ "X${DONT_INCLUDE_MEMORY_LOGS_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
+if [ "X${DONT_INCLUDE_MEMORY_LOGS_CONFIG}" == X ]; then
     JAVA_OPTS="$JAVA_OPTS -Xlog:gc*:file=${LOGS}/${NAME}_gc.log:uptime:filecount=10,filesize=10m"
     JAVA_OPTS="$JAVA_OPTS -XX:ErrorFile=${LOGS}/${NAME}_hs_err.log"
 fi
 
-if [[ "X${DONT_INCLUDE_MEMORY_MANAGEMENT_CONFIG}" == X && ! "${NAME}" =~ ^ovara ]]; then
+if [ "X${DONT_INCLUDE_MEMORY_MANAGEMENT_CONFIG}" == X ]; then
     JAVA_OPTS="$JAVA_OPTS -XX:+HeapDumpOnOutOfMemoryError"
     JAVA_OPTS="$JAVA_OPTS -XX:HeapDumpPath=/tmp/heap_dump.hprof"
     JAVA_OPTS="$JAVA_OPTS -XX:OnOutOfMemoryError='aws s3 mv /tmp/heap_dump.hprof s3://${ENV_NAME}-crash-dumps/${NAME}/`date +%F_%T`.hprof --no-progress ; kill -9 %p'"
